@@ -1,0 +1,23 @@
+/* Forest photography background — visual-only */
+body{position:relative;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
+body::before{
+  opacity:.68;
+  background:
+    linear-gradient(90deg,rgba(4,29,18,.66),rgba(8,44,28,.28) 36%,rgba(8,44,28,.24) 64%,rgba(4,29,18,.66)),
+    linear-gradient(0deg,rgba(4,27,17,.55),transparent 48%,rgba(4,27,17,.32)),
+    url("./forest-main.jpg") center/cover no-repeat;
+}
+body::after{
+  opacity:.38;
+  background:
+    linear-gradient(90deg,rgba(10,43,25,.52),transparent 28%,transparent 72%,rgba(10,43,25,.52)),
+    url("./forest-edges.jpg") left center/42% 100% no-repeat,
+    url("./forest-edges.jpg") right center/42% 100% no-repeat;
+  background-blend-mode:normal,soft-light,soft-light;
+}
+.app,header,nav{position:relative;z-index:1}
+@media(max-width:600px){
+  body::before{opacity:.54;background-position:center,center,center}
+  body::after{opacity:.22;background-size:cover,62% 100%,62% 100%;background-position:center,left center,right center}
+}

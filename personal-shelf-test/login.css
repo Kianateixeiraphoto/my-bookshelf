@@ -1,0 +1,12 @@
+:root{color-scheme:dark;font:16px/1.55 system-ui,sans-serif;background:#12251b;color:#f3e5c6}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:2rem 1rem;background:linear-gradient(#14261ccc,#0a1411eb),url('./legacy/forest-main.jpg') center/cover}
+.card{width:min(100%,29rem);padding:clamp(1.35rem,5vw,2.8rem);background:#162a22eb;border:1px solid #887a55;border-radius:1.25rem;box-shadow:0 1.25rem 4rem #080e0b80}
+.kicker{color:#d8bf87;text-align:center;letter-spacing:.17em;font-size:.8rem}
+h1{text-align:center;margin:.1em 0;font:500 clamp(2.5rem,8vw,3.6rem) Georgia,serif}
+p{color:#d6decf;text-align:center} .small{font-size:.875rem}
+form,label{display:grid;gap:.45rem}form{gap:1rem;margin:1.4rem 0}
+input,button{font:inherit;color:inherit;border-radius:.55rem;padding:.7rem .85rem;border:1px solid #837754;min-height:44px}
+input{width:100%;background:#0d1b16} button{background:#d8bf87;color:#102119;font-weight:700;cursor:pointer}
+button.quiet{background:transparent;color:#f3e5c6} :focus-visible{outline:2px solid #fbdea0;outline-offset:3px}
+#notice{min-height:1.5em;color:#f8dca1;overflow-wrap:anywhere}

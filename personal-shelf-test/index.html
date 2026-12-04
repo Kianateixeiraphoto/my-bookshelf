@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://swgddcnyikzacxgvilvj.supabase.co https://openlibrary.org; frame-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+<title>My Bookshelf · Sign in</title>
+<link rel="stylesheet" href="./login.css">
+</head>
+<body>
+<main class="card">
+<p class="kicker">✦ THE FOREST LIBRARY AFTER DARK ✦</p>
+<h1>My Bookshelf</h1>
+<p>Sign in to find your books, covers, and reading history.</p>
+<form id="login" hidden>
+<label>Email<input id="email" name="email" type="email" autocomplete="username" required></label>
+<label>Password<input id="password" name="password" type="password" autocomplete="current-password" required></label>
+<button type="submit">Sign in</button>
+<button class="quiet" id="forgot" type="button">Forgot password?</button>
+</form>
+<form id="setpassword" hidden>
+<label>New password<input id="newpassword" type="password" autocomplete="new-password" minlength="12" required></label>
+<p>Use a unique password with at least 12 characters.</p>
+<button type="submit">Save password</button>
+</form>
+<div id="notice" role="status" aria-live="polite">Checking your sign-in…</div>
+<p class="small">Invite only. There’s no ChatGPT sign-in.</p>
+</main>
+<script type="module" src="./login.js"></script>
+</body>
+</html>
