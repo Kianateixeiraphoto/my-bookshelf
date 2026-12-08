@@ -159,7 +159,7 @@ function render(){
  const wrappedSections=[...wrapped.querySelectorAll('.wrap-section')];
  const byHeading=term=>wrappedSections.find(x=>x.querySelector('h3')?.textContent.trim().toLowerCase()===term);
  panel.appendChild(section('📚 Reading Highlights',[byHeading('favorite authors'),byHeading('highest-rated reads')]));
- const statsPanels=[...stats.querySelectorAll('.panel')].filter(x=>!x.classList.contains('stats-calendar-panel'));
+ const statsPanels=[...stats.querySelectorAll('.panel')].filter(x=>!x.matches('.stats-calendar-panel,.stats-calendar-full')&&!x.querySelector('#statsCalPrev,#statsCalNext'));
  panel.appendChild(section('🌿 Library Status & Tag Collections',statsPanels));
  const note=document.createElement('p');note.className='chron-note';note.textContent='Annual highlights count books with valid finish dates. Overall statistics and tag collections cover your library. This dashboard does not change or duplicate book records.';panel.appendChild(note);
 }
