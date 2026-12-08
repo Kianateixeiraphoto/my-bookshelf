@@ -409,7 +409,7 @@ window.addEventListener('message',event=>{
   const height=Number(event.data.height);
   if(Number.isFinite(height)&&height>0)frame.style.height=Math.min(12000,Math.max(640,height+12))+'px';
 });
-if(location.hash==='#friends')window.addEventListener('DOMContentLoaded',()=>document.querySelector('#nav [data-tab="friends"]').click());
+
 </script><script>
 const bookshelfSupabase={storage:{from:()=>({remove:async()=>({error:null}),upload:async()=>({error:new Error('External uploads are disabled in this test copy.')})})}};
 async function restoreSession(){}
@@ -609,7 +609,7 @@ window.addBook = function(book = {}) {
       if(window.privateMemberPreview.offline){
         frame.hidden=true; document.getElementById('friendsNotice').hidden=false;
       }else{
-        frame.hidden=false; frame.src='./friends/index.html';
+        frame.hidden=false; frame.src='./friends/index.html?v=20261208-reading-dates';
       }
     }
     if (selected === 'wrapped' && typeof window.renderReadingWrappedPreview === 'function') {
@@ -622,13 +622,14 @@ window.addBook = function(book = {}) {
     if (selected === 'collector' && typeof window.renderCollectorCabinet === 'function') window.renderCollectorCabinet();
     if (selected === 'vault' && typeof window.renderLibraryVault === 'function') window.renderLibraryVault();
   }, true);
+  if(location.hash==='#friends'&&!window.privateMemberPreview.offline)nav.querySelector('[data-tab="friends"]')?.click();
 })();
 </script>
 
 <script src="./legacy/romance-dna.js?v=20261028-cardfix"></script>
 <script src="./legacy/romance-dna-phase2.js?v=20261027-phase2"></script>
 <script src="./legacy/romance-dna-phase3.js?v=20261029-export-unlocked"></script>
-<script src="./legacy/reading-chronicles.js?v=20261208-calendar2"></script>
+<script src="./legacy/reading-chronicles.js?v=20261208-reading-dates"></script>
 <script src="./legacy/book-editor-mobile.js?v=20261208"></script>
 <script src="./legacy/series-sanctuary.js?v=20261104-publication-sections"></script>
 <script src="./legacy/collectors-cabinet.js?v=20261105-readable-cards"></script>

@@ -72,7 +72,33 @@ function coverURL(raw){
  try{const u=new URL(raw,location.href);return u.protocol==='https:'||u.protocol==='http:'?u.href:null;}
  catch{return null;}
 }
-function renderCalendar(year){
+
+function validDate(raw){
+ const match=/^(\d{4})-(\d\d)-(\d\d)(?:$|T)/.exec(String(raw||''));
+ if(!match)return null;
+ const y=Number(match[1]),m=Number(match[2])-1,day=Number(match[3]);
+ if(y<1900)return null;
+ const value=Date.UTC(y,m,day), checked=new Date(value);
+ return checked.getUTCFullYear()===y&&checked.getUTCMonth()===m&&checked.getUTCDate()===day?value:null;
+}
+function readingSpans(){
+ const books=typeof state!=='undefined'&&Array.isArray(state.books)?state.books:[];
+ const now=new Date(), today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+ return books.flatMap(book=>{
+  if(!book)return [];
+  const status=String(book.status??'').trim().toLowerCase();
+  const began=validDate(book.dateStarted||book.startDate||book.started);
+  let ended=null;
+  if(['read','finished','complete','completed'].includes(status))
+   ended=validDate(book.dateFinished||book.finished||book.finishDate||book.completed);
+  else if(status==='currently reading'&&began!==null&&began<=today)ended=today;
+  else if(status==='dnf')ended=validDate(book.dnfDate);
+  if(ended===null)return [];
+  return [{book,start:began!==null&&began<=ended?began:ended,end:ended}];
+ });
+}
+
+function renderCalendar(year,spans){
  const node=make('section',undefined,'chron-block chron-calendar');
  const card=make('div',undefined,'panel');
  card.append(make('h3','🗓️ Reading Calendar'));
@@ -86,21 +112,17 @@ function renderCalendar(year){
  const weekdays=make('div',undefined,'calendar-weekdays');weekdays.setAttribute('aria-hidden','true');
  for(const name of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'])weekdays.append(make('span',name));
  const grid=make('div',undefined,'reading-calendar');
- const books=typeof state!=='undefined'&&Array.isArray(state.books)?state.books:[];
- const finished=books.flatMap(book=>{
-  if(!book||!['read','finished','complete','completed'].includes(String(book.status??'').trim().toLowerCase()))return [];
-  const match=/^(\d{4})-(\d\d)-(\d\d)(?:$|T)/.exec(String(book.dateFinished||book.finished||book.finishDate||book.completed||''));
-  if(!match||Number(match[1])!==year)return [];
-  const m=Number(match[2])-1, day=Number(match[3]), date=new Date(year,m,day,12);
-  return date.getFullYear()===year&&date.getMonth()===m&&date.getDate()===day?[{book,m,day}]:[];
- });
  const now=new Date();
- let month=monthByYear.get(year)??(year===now.getFullYear()?now.getMonth():Math.max(0,...finished.map(x=>x.m)));
+ const yearStart=Date.UTC(year,0,1), yearEnd=Date.UTC(year,11,31);
+ const inYear=spans.filter(x=>x.start<=yearEnd&&x.end>=yearStart);
+ const latest=inYear.reduce((last,x)=>Math.max(last,Math.min(x.end,yearEnd)),yearStart);
+ let month=monthByYear.get(year)??(year===now.getFullYear()?now.getMonth():new Date(latest).getUTCMonth());
  function draw(){
   monthByYear.set(year,month);monthPicker.value=String(month);
   prev.disabled=month===0;next.disabled=month===11;
-  const title=dateLabel.format(new Date(year,month,1,12)), entries=finished.filter(x=>x.m===month);
-  summary.textContent=entries.length?title+': '+entries.length+(entries.length===1?' book finished.':' books finished.'):'No books finished in '+title+'.';
+  const title=dateLabel.format(new Date(year,month,1,12)), firstDate=Date.UTC(year,month,1), lastDate=Date.UTC(year,month+1,0);
+  const entries=inYear.filter(x=>x.start<=lastDate&&x.end>=firstDate);
+  summary.textContent=entries.length?title+': '+entries.length+(entries.length===1?' book on the calendar.':' books on the calendar.'):'No dated reading in '+title+'.';
   const frag=document.createDocumentFragment();
   const first=new Date(year,month,1,12).getDay(), days=new Date(year,month+1,0,12).getDate();
   for(let i=0;i<first;i++){
@@ -109,7 +131,8 @@ function renderCalendar(year){
   for(let day=1;day<=days;day++){
    const tile=make('div',undefined,'calendar-day'), covers=make('div',undefined,'calendar-covers');
    tile.dataset.day=String(day);tile.append(make('b',String(day)));
-   entries.filter(x=>x.day===day).forEach(({book})=>{
+   const date=Date.UTC(year,month,day);
+   entries.filter(x=>x.start<=date&&x.end>=date).forEach(({book})=>{
     const url=coverURL(book.cover), title=String(book.title||'Book');
     let cover=make('span','📖');
     if(url){cover=make('img');cover.src=url;cover.loading='lazy';cover.alt='Cover of '+title;
@@ -129,7 +152,8 @@ function renderCalendar(year){
  next.addEventListener('click',event=>jump(1,event));
  monthPicker.addEventListener('change',()=>{month=Number(monthPicker.value);draw();});
  controls.append(prev,monthPicker,next);
- card.append(controls,summary,weekdays,grid);
+ const legend=make('p','Covers appear on each day between your saved start and finish dates.','chron-calendar-summary');
+ card.append(controls,summary,weekdays,grid,legend);
  node.append(card);draw();return node;
 }
 
@@ -145,7 +169,11 @@ function render(){
  if(typeof window.renderReadingWrappedPreview==='function')window.renderReadingWrappedPreview();
  const stats=document.getElementById('statsPanel'),wrapped=document.getElementById('wrappedPanel');
  if(!stats||!wrapped)return;
+ const spans=readingSpans();
+ const years=new Set();
+ for(const span of spans){for(let y=new Date(span.start).getUTCFullYear(), end=new Date(span.end).getUTCFullYear();y<=end;y++)years.add(y);}
  const sourceYear=wrapped.querySelector('#wrappedYear');
+ if(sourceYear&&years.has(selectedYear)&&![...sourceYear.options].some(o=>Number(o.value)===selectedYear)){const o=make('option',String(selectedYear));o.value=String(selectedYear);sourceYear.append(o);}
  if(sourceYear&&Number(sourceYear.value)!==selectedYear&&[...sourceYear.options].some(o=>Number(o.value)===selectedYear)){
    sourceYear.value=String(selectedYear);sourceYear.dispatchEvent(new Event('change',{bubbles:true}));
  }
@@ -155,14 +183,15 @@ function render(){
  const toolbar=document.createElement('div');toolbar.className='chron-toolbar';
  const label=document.createElement('label');label.htmlFor='chronYear';label.textContent='Reading year';
  const select=document.createElement('select');select.id='chronYear';
- [...(wrapped.querySelector('#wrappedYear')?.options||[])].forEach(o=>select.appendChild(o.cloneNode(true)));
+ for(const o of (wrapped.querySelector('#wrappedYear')?.options||[]))years.add(Number(o.value));
+ [...years].sort((a,b)=>b-a).forEach(y=>{const o=make('option',String(y));o.value=String(y);select.append(o);});
  select.value=String(selectedYear);
  select.addEventListener('change',()=>{selectedYear=Number(select.value);const focused=document.activeElement===select;render();if(focused)panel.querySelector('#chronYear')?.focus({preventScroll:true});});
  toolbar.append(label,select);panel.appendChild(toolbar);
  const annual=document.createElement('section');annual.className='chron-block';annual.innerHTML='<h3>🌹 '+selectedYear+' Reading Highlights</h3>';
  const annualGrid=clone(wrapped.querySelector('.wrap-grid'));if(annualGrid)annual.appendChild(annualGrid);
  panel.appendChild(annual);
- panel.appendChild(renderCalendar(selectedYear));
+ panel.appendChild(renderCalendar(selectedYear,spans));
  const wrappedSections=[...wrapped.querySelectorAll('.wrap-section')];
  const byHeading=term=>wrappedSections.find(x=>x.querySelector('h3')?.textContent.trim().toLowerCase()===term);
  panel.appendChild(section('📚 Reading Highlights',[byHeading('favorite authors'),byHeading('highest-rated reads')]));

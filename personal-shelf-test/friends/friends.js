@@ -1,4 +1,4 @@
-import {renderChronicles} from './chronicles.js';
+import {renderChronicles} from './chronicles.js?v=20261208-reading-dates';
 const by=id=>document.getElementById(id), get=async(url,init)=>{
  const res=await parent.standaloneBookshelfApi(url,init);if(!res.ok)throw Error();return res.json();
 };

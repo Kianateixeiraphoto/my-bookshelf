@@ -5,6 +5,7 @@ export const tagGroups={
 const knownTags=new Set(Object.values(tagGroups).flat());
 const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const datePattern=/^\d{4}-\d\d-\d\d$/;
+const validDay=value=>typeof value==='string'&&datePattern.test(value)&&!isNaN(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value?value:null;
 const tally=(list,get)=>{
   const counts=new Map();
   for(const item of list)for(const label of new Set(get(item)))if(label)counts.set(label,(counts.get(label)??0)+1);
@@ -22,7 +23,20 @@ export function renderChronicles(panel,books,name,{year=new Date().getFullYear()
   const dated=finished.filter(b=>datePattern.test(b.finished_on??''))
     .sort((a,b)=>a.finished_on.localeCompare(b.finished_on)||a.title.localeCompare(b.title));
   const unknown=finished.length-dated.length;
-  const years=[...new Set([year,...dated.map(b=>Number(b.finished_on.slice(0,4)))])].sort((a,b)=>b-a);
+  const today=new Date(), pad=n=>String(n).padStart(2,'0');
+  const todayKey=today.getFullYear()+'-'+pad(today.getMonth()+1)+'-'+pad(today.getDate());
+  const active=b=>['Reading','Currently Reading'].includes(b.reading_state);
+  const calendarSpans=books.flatMap(book=>{
+    const start=validDay(book.shared_started_on);
+    const end=book.reading_state==='Finished'?validDay(book.finished_on):(active(book)&&start&&start<=todayKey?todayKey:null);
+    if(!end)return [];
+    return [{book,start:start&&start<=end?start:end,end}];
+  });
+  const yearSet=new Set([year,...dated.map(b=>Number(b.finished_on.slice(0,4)))]);
+  for(const span of calendarSpans){
+    for(let y=Number(span.start.slice(0,4)),end=Number(span.end.slice(0,4));y<=end;y++)yearSet.add(y);
+  }
+  const years=[...yearSet].sort((a,b)=>b-a);
   const hero=make('header',undefined,'chron-hero');
   const heading=make('h2','📖 Reading Chronicles');heading.id='friend-chronicles-heading';
   hero.append(make('small','✦ A YEAR AMONG THE PAGES ✦'),heading,make('p','Every chapter leaves a little magic behind.'));
@@ -58,7 +72,7 @@ export function renderChronicles(panel,books,name,{year=new Date().getFullYear()
       for(let i=0;i<first;i++)grid.append(make('span',undefined,'chron-calendar-spacer'));
       for(let day=1;day<=days;day++){
         const full=prefix+'-'+String(day).padStart(2,'0'), tile=make('div',undefined,'chron-cal-day'), art=make('div');
-        const items=calendarBooks.filter(b=>(b.shared_started_on??b.finished_on)<=full&&full<=b.finished_on);
+        const items=calendarBooks.filter(span=>span.start<=full&&full<=span.end).map(span=>span.book);
         tile.append(make('b',String(day)));
         for(const item of items.slice(0,4))art.append(cover(item));
         if(items.length>4){const more=make('span','+'+(items.length-4));more.title=items.slice(4).map(b=>b.title).join(', ');art.append(more);}
@@ -84,7 +98,11 @@ export function renderChronicles(panel,books,name,{year=new Date().getFullYear()
   function render(){
     results.replaceChildren();
     const selected=dated.filter(b=>b.finished_on.startsWith(picker.value+'-'));
-    if(calendarMonth==null)calendarMonth=selected.length?Number(selected.at(-1).finished_on.slice(5,7))-1:(+picker.value===year?new Date().getMonth():0);
+    const selectedSpans=calendarSpans.filter(span=>span.start<=picker.value+'-12-31'&&span.end>=picker.value+'-01-01');
+    if(calendarMonth==null){
+      const last=selectedSpans.map(span=>span.end>picker.value+'-12-31'?picker.value+'-12-31':span.end).sort().at(-1);
+      calendarMonth=+picker.value===today.getFullYear()?today.getMonth():last?Number(last.slice(5,7))-1:0;
+    }
     const pages=selected.filter(b=>Number.isInteger(b.page_count)&&b.page_count>0);
     const rated=selected.filter(b=>typeof b.shared_rating==='number'&&b.shared_rating>=.5&&b.shared_rating<=5)
       .sort((a,b)=>b.shared_rating-a.shared_rating||a.title.localeCompare(b.title));
@@ -109,7 +127,7 @@ export function renderChronicles(panel,books,name,{year=new Date().getFullYear()
     highlights.append(highlightsGrid);results.append(highlights);
     const library=section('🌿 Library Status & Tag Collections'), grid=make('div',undefined,'chron-cards chron-dashboard');
     const calendar=card('🗓️ Reading Calendar','See books on the shared days they were read.','chron-calendar');
-    monthCalendar(calendar,dated);grid.append(calendar);
+    monthCalendar(calendar,selectedSpans);grid.append(calendar);
     const chart=card('📅 My Reading Year','Books finished each month','chron-monthly');
     const counts=monthNames.map((_,i)=>selected.filter(b=>Number(b.finished_on.slice(5,7))===i+1).length);
     const max=Math.max(1,...counts), bars=make('div',undefined,'chron-bars');
@@ -127,7 +145,7 @@ export function renderChronicles(panel,books,name,{year=new Date().getFullYear()
     grid.append(chart);
     const status=card('📌 Where I’m At','The shared bookshelf right now','chron-status');
     const stack=make('div',undefined,'chron-status-stack');
-    for(const [label,count] of [['📖 Currently Reading',books.filter(b=>b.reading_state==='Reading').length],
+    for(const [label,count] of [['📖 Currently Reading',books.filter(active).length],
       ['🛒 On My TBR',books.filter(b=>b.reading_state==='Want to read').length],['💗 Favorites',books.filter(b=>b.shared_favorite).length]]){
       const line=make('div');line.append(make('span',label),make('b',String(count)));stack.append(line);
     }
