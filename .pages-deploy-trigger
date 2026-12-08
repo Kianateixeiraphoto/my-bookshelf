@@ -1,3 +1,4 @@
 Deployment trigger for GitHub Pages. No app behavior changes.
 2026-12-08: retry December Bookshelf fixes after artifact lookup failure.
 2026-12-08: retry private reading circle after Pages artifact lookup failure.
+2026-12-08: republish the mobile Friends’ Libraries layout.
