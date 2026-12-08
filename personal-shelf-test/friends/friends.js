@@ -1,6 +1,6 @@
 import {renderChronicles} from './chronicles.js?v=20261208-reading-dates';
 const by=id=>document.getElementById(id), get=async(url,init)=>{
- const res=await parent.standaloneBookshelfApi(url,init);if(!res.ok)throw Error();return res.json();
+ const res=await parent.standaloneBookshelfApi(url,init);if(!res.ok){const err=Error();err.status=res.status;throw err;}return res.json();
 };
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 let sharing, loaded, stamp=0, mode='shelf';
@@ -44,8 +44,9 @@ by('shelfBtn').onclick=()=>{mode='shelf';render();};
 by('chronBtn').onclick=()=>{mode='chron';render();};
 new ResizeObserver(()=>parent.postMessage({kind:'bookshelf-friends-height',height:document.querySelector('main').offsetHeight},location.origin)).observe(document.querySelector('main'));
 try{
- const data=await get('/api/friends');sharing=data.sharing;shareLabel();
+ const data=await get('/api/friends');
+ if(!parent.mainFriendsReadOnly){by('share-settings').hidden=false;sharing=data.sharing;shareLabel();}
  for(const f of data.friends){const option=el('option',f.name);option.value=f.slot;reader.append(option);}
  if(data.friends.length){by('reader-label').hidden=false;await choose();}
  else summary.textContent='No friends have shared a shelf yet.';
-}catch{summary.textContent='Could not load Friends’ Libraries. Reopen the tab to try again.';}
+}catch(error){summary.textContent=error.status===401?'Sign in to My Bookshelf, then reopen this tab.':error.status===403?'This account has not been invited to view these shelves.':'Could not load Friends’ Libraries. Reopen the tab to try again.';}
