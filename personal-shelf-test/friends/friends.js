@@ -1,6 +1,7 @@
 import {renderChronicles} from './chronicles.js?v=20261208-reading-dates';
-const by=id=>document.getElementById(id), get=async(url,init)=>{
- const res=await parent.standaloneBookshelfApi(url,init);if(!res.ok){const err=Error();err.status=res.status;throw err;}return res.json();
+export async function mountFriends(root, api, {readOnly=false, iframe=false}={}) {
+const by=id=>root.getElementById(id), get=async(url,init)=>{
+ const res=await api(url,init);if(!res.ok){const err=Error();err.status=res.status;throw err;}return res.json();
 };
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 let sharing, loaded, stamp=0, mode='shelf';
@@ -42,13 +43,18 @@ share.onclick=async()=>{
 reader.onchange=choose;
 by('shelfBtn').onclick=()=>{mode='shelf';render();};
 by('chronBtn').onclick=()=>{mode='chron';render();};
-const shelfRoot=document.querySelector('main');
-const reportHeight=()=>parent.postMessage({kind:'bookshelf-friends-height',height:Math.ceil(shelfRoot.getBoundingClientRect().height)},location.origin);
-if(parent!==window){new ResizeObserver(reportHeight).observe(shelfRoot);reportHeight();}
+if(iframe){
+ const shelfRoot=root.querySelector('main');
+ const report=()=>parent.postMessage({kind:'bookshelf-friends-height',height:Math.ceil(shelfRoot.getBoundingClientRect().height)},location.origin);
+ new ResizeObserver(report).observe(shelfRoot);report();
+}
 try{
  const data=await get('/api/friends');
- if(!parent.mainFriendsReadOnly){by('share-settings').hidden=false;sharing=data.sharing;shareLabel();}
+ if(!readOnly){by('share-settings').hidden=false;sharing=data.sharing;shareLabel();}
  for(const f of data.friends){const option=el('option',f.name);option.value=f.slot;reader.append(option);}
  if(data.friends.length){by('reader-label').hidden=false;await choose();}
  else summary.textContent='Shared shelves will appear here when a friend chooses to share their Bookshelf.';
 }catch(error){summary.textContent=error.status===401?'Sign in to My Bookshelf, then reopen this tab.':error.status===403?'This account has not been invited to view these shelves.':'Could not load Friends’ Libraries. Reopen the tab to try again.';}
+
+}
+if(window!==parent)await mountFriends(document,(path,init)=>parent.standaloneBookshelfApi(path,init),{readOnly:!!parent.mainFriendsReadOnly,iframe:true});
