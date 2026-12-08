@@ -573,7 +573,7 @@ window.addBook = function(book = {}) {
     }
   };
 };
-</script><script src="xlsx-import.js"></script><script src="cover-loader.js"></script><script src="stats-fix.js?v=20260918-calendar2"></script><script src="reading-stats-sections.js?v=20260918-2"></script>  <script src="cover-theme.js?v=forest-photo-20260818"></script><script src="ao3-screenshot-fix.js">/* BOOKS-TO-BUY-SHELL-JS */
+</script><script src="xlsx-import.js"></script><script src="cover-loader.js"></script><script src="stats-fix.js?v=20260918-calendar2"></script><script src="reading-stats-sections.js?v=20260918-2"></script>  <script src="cover-theme.js?v=forest-photo-20260818"></script><script src="ao3-screenshot-fix.js?v=20261208">/* BOOKS-TO-BUY-SHELL-JS */
 (function(){const buyTab=document.querySelector('[data-tab="buy"]'),buyPanel=document.getElementById('buyPanel');if(!buyTab||!buyPanel)return;const tabs=[...document.querySelectorAll('#nav .tab')];const panels={bookshelf:document.getElementById('bookshelfPanel'),stats:document.getElementById('statsPanel'),fanfiction:document.getElementById('fanfictionPanel'),buy:buyPanel};buyTab.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();tabs.forEach(t=>t.classList.toggle('active',t===buyTab));Object.entries(panels).forEach(([key,p])=>{if(p)p.style.display=key==='buy'?'block':'none'});},true);document.getElementById('addBuyBookBtn')?.addEventListener('click',function(){const card=document.getElementById('modalCard'),modal=document.getElementById('modal');if(!card||!modal)return;card.innerHTML='<div class="row"><h2>🛍️ Add a Book</h2><button class="btn" type="button" id="closeBuyShellModal">Cancel</button></div><div class="empty" style="padding:28px 10px">The new book lookup and cover system is coming in the next step. ✨</div>';modal.classList.add('show');document.getElementById('closeBuyShellModal')?.addEventListener('click',()=>modal.classList.remove('show'));});})();
 </script>
 <script src="reading-wrapped-preview.js?v=20261021-pairing-fix2"></script>
@@ -614,7 +614,8 @@ window.addBook = function(book = {}) {
 <script src="romance-dna.js?v=20261028-cardfix"></script>
 <script src="romance-dna-phase2.js?v=20261027-phase2"></script>
 <script src="romance-dna-phase3.js?v=20261029-export-unlocked"></script>
-<script src="reading-chronicles.js?v=20261116-streamlined"></script>
+<script src="reading-chronicles.js?v=20261208-calendar"></script>
+<script src="book-editor-mobile.js?v=20261208"></script>
 <script src="series-sanctuary.js?v=20261104-publication-sections"></script>
 <script src="collectors-cabinet.js?v=20261105-readable-cards"></script>
 <script src="library-vault.js?v=20261110-compact-free"></script>
