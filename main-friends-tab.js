@@ -24,7 +24,7 @@
    return;
   }
   notice.hidden=true;frame.hidden=false;
-  if(!frame.hasAttribute('src'))frame.src='./personal-shelf-test/friends/index.html?v=20261208-main-friends';
+  if(!frame.hasAttribute('src'))frame.src='./personal-shelf-test/friends/index.html?v=20261208-forest';
  }
  login.addEventListener('click',()=>openAuth('login'));
  const nav=document.getElementById('nav');
@@ -32,7 +32,7 @@
  document.addEventListener('bookshelf-session-change',()=>queueMicrotask(refresh));
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.kind!=='bookshelf-friends-height')return;
-  const h=Number(event.data.height);if(Number.isFinite(h)&&h>0)frame.style.height=Math.min(12000,Math.max(350,h+12))+'px';
+  const h=Number(event.data.height);if(Number.isFinite(h)&&h>0)frame.style.height=Math.min(100000,Math.max(32,Math.ceil(h)+2))+'px';
  });
  if(location.hash==='#friends')nav.querySelector('button[data-tab="friends"]')?.click();
  refresh();

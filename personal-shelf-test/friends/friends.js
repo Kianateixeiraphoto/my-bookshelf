@@ -42,11 +42,13 @@ share.onclick=async()=>{
 reader.onchange=choose;
 by('shelfBtn').onclick=()=>{mode='shelf';render();};
 by('chronBtn').onclick=()=>{mode='chron';render();};
-new ResizeObserver(()=>parent.postMessage({kind:'bookshelf-friends-height',height:document.querySelector('main').offsetHeight},location.origin)).observe(document.querySelector('main'));
+const shelfRoot=document.querySelector('main');
+const reportHeight=()=>parent.postMessage({kind:'bookshelf-friends-height',height:Math.ceil(shelfRoot.getBoundingClientRect().height)},location.origin);
+if(parent!==window){new ResizeObserver(reportHeight).observe(shelfRoot);reportHeight();}
 try{
  const data=await get('/api/friends');
  if(!parent.mainFriendsReadOnly){by('share-settings').hidden=false;sharing=data.sharing;shareLabel();}
  for(const f of data.friends){const option=el('option',f.name);option.value=f.slot;reader.append(option);}
  if(data.friends.length){by('reader-label').hidden=false;await choose();}
- else summary.textContent='No friends have shared a shelf yet.';
+ else summary.textContent='Shared shelves will appear here when a friend chooses to share their Bookshelf.';
 }catch(error){summary.textContent=error.status===401?'Sign in to My Bookshelf, then reopen this tab.':error.status===403?'This account has not been invited to view these shelves.':'Could not load Friends’ Libraries. Reopen the tab to try again.';}

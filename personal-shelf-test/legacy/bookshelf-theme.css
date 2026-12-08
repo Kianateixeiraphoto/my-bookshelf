@@ -1,0 +1,50 @@
+/* Shared visual system for the visible tab headings. Keep each tab's tools and content intact. */
+main:is(#bookshelfPanel,#friendsPanel,#chroniclesPanel,#romanceDnaPanel,#seriesPanel,#collectorPanel,#vaultPanel,#buyPanel){
+ --forest-ink:#f2e7d1;
+ --forest-gold:#d9bc78;
+ --forest-border:#8d8156;
+ --forest-sheet:linear-gradient(150deg,#10251f,#234436 58%,#142b25);
+ background:var(--forest-sheet)!important;
+ border:1px solid var(--forest-border)!important;
+ border-radius:22px!important;
+ padding:clamp(13px,2.2vw,24px)!important;
+ box-shadow:0 15px 40px rgba(5,23,15,.32)!important;
+ color:var(--forest-ink);
+ min-width:0;
+}
+main:is(#romanceDnaPanel,#buyPanel) :is(.dna-shell,.buy-shell){
+ background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;
+}
+main:is(#bookshelfPanel,#friendsPanel,#chroniclesPanel,#romanceDnaPanel,#seriesPanel,#collectorPanel,#vaultPanel,#buyPanel)
+ :is(.shelf-hero,.tab-hero,.chron-hero,.dna-hero,.ss-hero,.cc-hero,.lv-hero,.buy-hero){
+ box-sizing:border-box;
+ display:block!important;
+ text-align:center!important;
+ padding:27px 14px 30px!important;
+ margin:0 0 18px!important;
+ background:radial-gradient(ellipse at top,#3a5743 0%,transparent 73%)!important;
+ border:0!important;border-bottom:1px solid rgba(199,176,111,.6)!important;border-radius:16px 16px 0 0!important;
+ min-width:0;
+}
+main:is(#bookshelfPanel,#friendsPanel,#chroniclesPanel,#romanceDnaPanel,#seriesPanel,#collectorPanel,#vaultPanel,#buyPanel)
+ :is(.shelf-hero,.tab-hero,.chron-hero,.dna-hero,.ss-hero,.cc-hero,.lv-hero,.buy-hero)>:is(.shelf-eyebrow,.tab-hero-kicker,.dna-eyebrow,.buy-eyebrow,small){
+ display:block;color:var(--forest-gold)!important;font:700 11px/1.5 "Trebuchet MS",Inter,system-ui,sans-serif!important;
+ letter-spacing:.16em!important;text-transform:uppercase;margin:0!important;
+}
+main:is(#bookshelfPanel,#friendsPanel,#chroniclesPanel,#romanceDnaPanel,#seriesPanel,#collectorPanel,#vaultPanel,#buyPanel)
+ :is(.shelf-hero,.tab-hero,.chron-hero,.dna-hero,.ss-hero,.cc-hero,.lv-hero,.buy-hero)>h2{
+ color:var(--forest-ink)!important;font:normal clamp(29px,4vw,39px)/1.15 Georgia,serif!important;margin:12px 0 8px!important;
+}
+main:is(#bookshelfPanel,#friendsPanel,#chroniclesPanel,#romanceDnaPanel,#seriesPanel,#collectorPanel,#vaultPanel,#buyPanel)
+ :is(.shelf-hero,.tab-hero,.chron-hero,.dna-hero,.ss-hero,.cc-hero,.lv-hero,.buy-hero)>p{
+ margin:0!important;color:#e5ddc7!important;font:normal 14px/1.5 "Trebuchet MS",Inter,system-ui,sans-serif!important;
+}
+:is(#bookshelfPanel .shelf-eyebrow,#buyPanel .buy-eyebrow,#seriesPanel .ss-hero>small,#collectorPanel .cc-hero>small,#vaultPanel .lv-hero>small)::before{content:"✦ "}
+:is(#bookshelfPanel .shelf-eyebrow,#buyPanel .buy-eyebrow,#seriesPanel .ss-hero>small,#collectorPanel .cc-hero>small,#vaultPanel .lv-hero>small)::after{content:" ✦"}
+#friendsPanel :is(#mainFriendsFrame,#friendsFrame):not([hidden]){display:block;width:100%;min-height:0!important;border:0!important;border-radius:0!important;background:transparent;}
+#friendsPanel #mainFriendsNotice{background:#294639;border:1px solid #9b926b;border-radius:12px;color:var(--forest-ink);box-shadow:none;margin:0;}
+#friendsPanel #mainFriendsNotice p{margin:0 0 12px}
+@media(max-width:650px){
+ main:is(#bookshelfPanel,#friendsPanel,#chroniclesPanel,#romanceDnaPanel,#seriesPanel,#collectorPanel,#vaultPanel,#buyPanel)
+ :is(.shelf-hero,.tab-hero,.chron-hero,.dna-hero,.ss-hero,.cc-hero,.lv-hero,.buy-hero){padding:22px 9px 25px!important;}
+}

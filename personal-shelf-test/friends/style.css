@@ -146,3 +146,22 @@ body.embedded-preview{min-height:0}
 #editor input[type=file]{max-width:100%}
 #save-error,#error{color:#ffb9af;margin:.5rem 0}
 @media(max-width:400px){.pilot-people #add-book{margin-left:0}.pilot-form-pair{grid-template-columns:minmax(0,1fr)}}
+
+/* Match the host Bookshelf and let its page scroll, rather than drawing a site inside a site. */
+html:has(body.embedded-shelf),body.embedded-shelf{background:transparent!important;min-height:0!important;margin:0!important}
+body.embedded-shelf{display:flow-root;color:#f2e7d1;font:15px/1.55 "Trebuchet MS",Inter,system-ui,sans-serif}
+body.embedded-shelf>main{display:flow-root;width:100%;margin:0;padding:0;}
+body.embedded-shelf .panel{margin:0 0 14px;min-width:0;padding:clamp(14px,3vw,23px);border:1px solid #9b926b;border-radius:12px;background:#294639;box-shadow:none}
+body.embedded-shelf .panel:last-child{margin-bottom:0}
+body.embedded-shelf .panel h2,body.embedded-shelf #content>h2{font:normal clamp(21px,3vw,26px) Georgia,serif;margin:0 0 .45rem;color:#f2e7d1}
+body.embedded-shelf .panel h3{color:#e3c992}
+body.embedded-shelf .muted,body.embedded-shelf #empty{color:#e5ddc7}
+body.embedded-shelf #empty{margin:.35rem 0 0;min-height:auto}
+body.embedded-shelf #notice:empty{display:none}
+body.embedded-shelf button{background:#e3c992;color:#19372b;border-color:#9b926b;min-height:40px}
+body.embedded-shelf :is(button.quiet,.view-switch [aria-pressed="false"]){color:#f2e7d1;background:#1f392e}
+body.embedded-shelf .book-body{background:#f5efdd;color:#315342}
+body.embedded-shelf .book-body p{color:#536750}
+body.embedded-shelf .book{border-color:#9b926b}
+body.embedded-shelf .chron-dashboard :is(.chron-cal-nav button,.chron-cal-day){background:#fffaf0;color:#526d51;border-color:#d7c9a8}
+body.embedded-shelf .chron-dashboard :is(.chron-cal-nav strong,.chron-weekday){color:#526d51}
